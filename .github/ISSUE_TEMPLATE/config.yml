@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/grikomsn/ha-tangled/security/advisories/new
+    about: Report privately, not as a public issue.
+  - name: Tangled knot bug or question
+    url: https://tangled.org/tangled.org/core/issues
+    about: Problems in the knot or tangled.org itself, not in this Home Assistant packaging.

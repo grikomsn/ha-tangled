@@ -1,0 +1,63 @@
+name: Tangled Knot
+version: "1.20.1"
+slug: tangled
+description: >-
+  A Tangled knot, the git server behind tangled.org's atproto code
+  collaboration, with an optional Cloudflare Tunnel built in.
+url: https://github.com/grikomsn/ha-tangled/tree/main/tangled
+# Signed multi-arch image published by .github/workflows/release.yaml; the
+# Supervisor pulls the tag matching `version`. See RELEASING.md.
+image: ghcr.io/grikomsn/ha-tangled
+arch:
+  - aarch64
+  - amd64
+startup: application
+boot: auto
+# run.sh starts cloudflared and the stdin command reader before it execs the
+# knot; Docker's init (tini) reaps them.
+init: true
+# The knot drains in-flight clones and pushes for up to 40 seconds on SIGTERM.
+timeout: 60
+# Commands sent with the hassio.app_stdin action (administrators only) run the
+# knot's admin command line; see commands.sh.
+stdin: true
+# The knot keeps everything in the app's data folder: repositories (git is its
+# only database), LFS objects, the sealed key store, the SSH host key and the
+# generated master key. It survives updates and is included in backups.
+# Repositories must not be copied while a push is writing to them.
+backup: cold
+ports:
+  5555/tcp: null
+  2222/tcp: 2222
+ports_description:
+  5555/tcp: >-
+    Plain HTTP knot (XRPC, git over HTTP, LFS). Leave disabled unless another
+    proxy (for example the Cloudflared app) needs to reach it through the host.
+  2222/tcp: >-
+    Git over SSH. Authenticates with the SSH keys users publish on their
+    atproto account. Disable it if you only use git over HTTPS.
+watchdog: "http://[HOST]:[PORT:5555]/xrpc/_health"
+options:
+  hostname: ""
+  owner: ""
+  admins: []
+  contact_email: ""
+  admission: closed
+  git_object_format: sha1
+  log_level: info
+  cloudflare_tunnel_token: ""
+  env_vars: []
+schema:
+  hostname: str
+  owner: str
+  admins:
+    - str
+  contact_email: str
+  master_key: password?
+  admission: list(closed|open)
+  git_object_format: list(sha1|sha256)
+  log_level: list(trace|debug|info|warn|error)
+  cloudflare_tunnel_token: password?
+  env_vars:
+    - name: match(^[A-Za-z_][A-Za-z0-9_]*$)
+      value: str

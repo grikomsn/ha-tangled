@@ -1,0 +1,7 @@
+# Local test data (repositories, keys, options.json with secrets)
+/data*/
+*.key
+sealed-keys
+host_key
+options.json
+.DS_Store

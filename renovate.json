@@ -1,0 +1,76 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended",
+    "helpers:pinGitHubActionDigests",
+    ":disableDependencyDashboard"
+  ],
+  "schedule": ["before 6am on monday"],
+  "labels": ["dependencies"],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "The knot source in the Dockerfile: tag and the commit it points at",
+      "managerFilePatterns": ["/^tangled/Dockerfile$/"],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+) packageName=(?<packageName>\\S+)\\nARG KNOT_VERSION=(?<currentValue>\\S+)\\nARG KNOT_COMMIT=(?<currentDigest>[0-9a-f]{40})"
+      ],
+      "versioningTemplate": "regex:^v(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)$"
+    },
+    {
+      "customType": "regex",
+      "description": "Keep the app version in lockstep with the knot tag",
+      "managerFilePatterns": ["/^tangled/config\\.yaml$/"],
+      "matchStrings": ["version: \"(?<currentValue>\\d+\\.\\d+\\.\\d+)(?:\\.\\d+)?\""],
+      "depNameTemplate": "tangled-core",
+      "packageNameTemplate": "https://tangled.org/did:plc:j5hmlfdrwkvtxm7cjmu7j2is",
+      "datasourceTemplate": "git-tags",
+      "extractVersionTemplate": "^v(?<version>.+)$",
+      "versioningTemplate": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)$",
+      "autoReplaceStringTemplate": "version: \"{{{newValue}}}\""
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "GitHub Actions: one grouped PR, merged automatically once CI passes",
+      "matchManagers": ["github-actions"],
+      "groupName": "GitHub Actions",
+      "automerge": true
+    },
+    {
+      "description": "The knot: Dockerfile tag + commit and config.yaml version in one PR",
+      "matchDepNames": ["tangled-core"],
+      "groupName": "Tangled knot",
+      "prBodyNotes": [
+        "Before merging: add a `## <new version>` section to `tangled/CHANGELOG.md` (the version check fails until you do), and read the knot's changes and https://tangled.org/docs/upgrading/knots-and-spindles/ for new required settings or migrations. See RELEASING.md."
+      ]
+    },
+    {
+      "description": "Rust, Debian, cloudflared and jq: one grouped PR; needs a packaging revision",
+      "matchPackageNames": [
+        "docker.io/library/rust",
+        "docker.io/library/debian",
+        "docker.io/cloudflare/cloudflared",
+        "ghcr.io/jqlang/jq"
+      ],
+      "groupName": "Rust, Debian, cloudflared and jq",
+      "prBodyNotes": [
+        "Before merging: bump `version` in `tangled/config.yaml` to the next packaging revision (the version check names it) and add a CHANGELOG entry. Check that the Rust version still meets the knot's `rust-version`. See RELEASING.md."
+      ]
+    },
+    {
+      "description": "Rust: stay on the slim Debian trixie variant",
+      "matchPackageNames": ["docker.io/library/rust"],
+      "versioning": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)-(?<compatibility>slim-trixie)$"
+    },
+    {
+      "description": "Debian: dated trixie slim snapshots",
+      "matchPackageNames": ["docker.io/library/debian"],
+      "versioning": "regex:^(?<compatibility>trixie)-(?<major>\\d{8})-slim$"
+    },
+    {
+      "matchPackageNames": ["docker.io/cloudflare/cloudflared", "ghcr.io/jqlang/jq"],
+      "versioning": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)$"
+    }
+  ]
+}

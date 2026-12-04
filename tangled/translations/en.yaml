@@ -1,0 +1,48 @@
+configuration:
+  hostname:
+    name: Hostname
+    description: >-
+      Public DNS name of the knot, for example knot.example.com. It becomes
+      the knot's identity (did:web:<hostname>), so pick one you will keep.
+  owner:
+    name: Owner DID
+    description: >-
+      Your atproto DID (did:plc:...), the account that owns the knot and adds
+      it on tangled.org. Look your handle up at https://pds.ls.
+  admins:
+    name: More admins
+    description: Optional. Other DIDs that may manage members and moderate repositories.
+  contact_email:
+    name: Contact email
+    description: Operator contact address. Tangled requires it, and the knot publishes it.
+  master_key:
+    name: Master key
+    description: >-
+      Optional. Base64 of at least 32 bytes (openssl rand -base64 32). Leave
+      empty to have one generated and saved in the app's data folder. Can't
+      be changed once the knot has sealed its keys with it.
+  admission:
+    name: Admission
+    description: >-
+      closed: only admins and the members you add can create repositories.
+      open: any atproto account can.
+  git_object_format:
+    name: Git object format
+    description: >-
+      Hash for new repositories. sha1 works with GitHub and most tools;
+      sha256 repositories can't push to or fetch from sha1 ones.
+  log_level:
+    name: Log level
+  cloudflare_tunnel_token:
+    name: Cloudflare Tunnel token
+    description: >-
+      Token of a remote-managed tunnel from the Cloudflare dashboard. Leave
+      empty to disable. Route your hostname to http://localhost:5555.
+  env_vars:
+    name: Extra environment variables
+    description: >-
+      Any other knot setting as a KNOT_* variable, such as
+      KNOT_DEFAULT_BRANCH. Applied last.
+network:
+  5555/tcp: Plain HTTP knot. Leave disabled unless another proxy needs to reach it through the host.
+  2222/tcp: Git over SSH, with the SSH keys users publish on their atproto account.

@@ -1,0 +1,45 @@
+name: Bug report
+description: Something in the Home Assistant app doesn't work.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        Remove secrets before posting: master key, tunnel token and invite
+        codes. Your hostname and DIDs are public anyway, but leave them out if
+        you prefer.
+  - type: input
+    id: app-version
+    attributes:
+      label: App version
+      placeholder: "1.20.1"
+    validations:
+      required: true
+  - type: input
+    id: hardware
+    attributes:
+      label: Hardware and Home Assistant OS version
+      placeholder: Home Assistant Green, OS 17.0
+    validations:
+      required: true
+  - type: checkboxes
+    id: exposure
+    attributes:
+      label: How the knot is reached
+      options:
+        - label: Built-in Cloudflare Tunnel
+        - label: The Cloudflared app or another proxy (port 5555)
+        - label: Git over SSH on port 2222 (LAN or port forward)
+        - label: Git over SSH through Cloudflare Tunnel (cloudflared access)
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened, and what you expected
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: App log
+      description: From the app's Log tab.
+      render: text
