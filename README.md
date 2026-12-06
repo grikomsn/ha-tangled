@@ -54,7 +54,8 @@ Versions follow the knot (`v1.20.1` becomes `1.20.1`), with a fourth number
 for packaging-only changes (`1.20.1.1`). Each release publishes Cosign-signed
 `amd64`/`aarch64` images to `ghcr.io/grikomsn/ha-tangled` and a
 [GitHub release](https://github.com/grikomsn/ha-tangled/releases).
-Dependencies, including the knot's source tag, are kept current by Renovate.
+Dependencies, including the knot's source tag, are kept current by the
+[Sync Tangled knot](.github/workflows/sync-knot.yaml) workflow and Renovate.
 See [RELEASING.md](RELEASING.md).
 
 ## License and trademarks

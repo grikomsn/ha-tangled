@@ -1,0 +1,74 @@
+name: Sync Tangled knot
+
+# Every two hours, opens (or moves forward) one pull request that takes the
+# app to the newest stable knot tag it can safely take, and lets it merge
+# itself once CI passes unless something the packaging depends on changed
+# upstream. Merging it runs the Release workflow. See RELEASING.md.
+#
+# KNOT_SYNC_TOKEN is a fine-grained token for this repository (Contents and
+# Pull requests: read and write). Pull requests and merges made with the
+# workflow's own GITHUB_TOKEN would not start CI or the Release workflow.
+
+on:
+  schedule:
+    - cron: "41 */2 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: sync-knot
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  BRANCH: sync/knot
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          token: ${{ secrets.KNOT_SYNC_TOKEN }}
+
+      - name: Find the newest knot release
+        id: sync
+        run: python3 -I .github/scripts/sync_knot.py --body-file "$RUNNER_TEMP/body.md"
+
+      - name: Open or update the pull request
+        if: steps.sync.outputs.version != ''
+        env:
+          GH_TOKEN: ${{ secrets.KNOT_SYNC_TOKEN }}
+          VERSION: ${{ steps.sync.outputs.version }}
+          REVIEW: ${{ steps.sync.outputs.review }}
+        run: |
+          title="Tangled knot ${VERSION}"
+          pr="$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')"
+          if [ -n "$pr" ] && [ "$(gh pr view "$pr" --json title --jq .title)" = "$title" ]; then
+            echo "#${pr} already proposes Tangled knot ${VERSION}."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -C "$BRANCH"
+          git commit -am "$title"
+          git push --force origin "$BRANCH"
+
+          if [ -n "$pr" ]; then
+            gh pr edit "$pr" --title "$title" --body-file "$RUNNER_TEMP/body.md"
+          else
+            gh pr create --base main --head "$BRANCH" --title "$title" \
+              --body-file "$RUNNER_TEMP/body.md" --label dependencies
+            pr="$(gh pr view "$BRANCH" --json number --jq .number)"
+          fi
+
+          if [ "$REVIEW" = "true" ]; then
+            gh pr edit "$pr" --add-label needs-review
+            gh pr merge "$pr" --disable-auto 2>/dev/null || true
+            echo "::warning::Tangled knot ${VERSION} needs a look before merging: #${pr}"
+          else
+            gh pr edit "$pr" --remove-label needs-review 2>/dev/null || true
+            gh pr merge "$pr" --auto --squash
+          fi

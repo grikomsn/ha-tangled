@@ -38,12 +38,9 @@
       "automerge": true
     },
     {
-      "description": "The knot: Dockerfile tag + commit and config.yaml version in one PR",
+      "description": "The knot: kept current by the Sync Tangled knot workflow (.github/workflows/sync-knot.yaml), which also writes the CHANGELOG. See RELEASING.md.",
       "matchDepNames": ["tangled-core"],
-      "groupName": "Tangled knot",
-      "prBodyNotes": [
-        "Before merging: add a `## <new version>` section to `tangled/CHANGELOG.md` (the version check fails until you do), and read the knot's changes and https://tangled.org/docs/upgrading/knots-and-spindles/ for new required settings or migrations. See RELEASING.md."
-      ]
+      "enabled": false
     },
     {
       "description": "Rust, Debian, cloudflared and jq: one grouped PR; needs a packaging revision",
