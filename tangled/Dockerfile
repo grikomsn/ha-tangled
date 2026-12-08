@@ -12,8 +12,8 @@ FROM ghcr.io/jqlang/jq:1.8.2@sha256:b9c68867e5766576263a222e91db3de422d802069c7a
 # own runner (see the workflows), so this stage doesn't run under emulation.
 FROM docker.io/library/rust:1.99.1-slim-trixie@sha256:f6c4a35d21dbb3c89d7a8d056c193e94fc09037f2b58dd858b09c39a47dd02d7 AS knot
 # renovate: datasource=git-tags depName=tangled-core packageName=https://tangled.org/did:plc:j5hmlfdrwkvtxm7cjmu7j2is
-ARG KNOT_VERSION=v1.20.1
-ARG KNOT_COMMIT=af4f4d69adfc252b6a06cf3394e37ddf6eb4a4e2
+ARG KNOT_VERSION=v1.20.2
+ARG KNOT_COMMIT=cb737fdd78d9c4efd7d284495df643d204840fe9
 ARG KNOT_REPO=https://tangled.org/did:plc:j5hmlfdrwkvtxm7cjmu7j2is
 ARG TARGETARCH
 RUN apt-get update \

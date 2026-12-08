@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.20.2
+
+- Tangled knot v1.20.2 (`knot-server`), built from source on Debian trixie. Release notes: [v1.20.2](https://tangled.org/tangled.org/core/tags/v1.20.2).
+
 ## 1.20.1
 
 - First release, based on the Tangled knot v1.20.1 (`knot-server`, the Rust

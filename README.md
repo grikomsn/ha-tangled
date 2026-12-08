@@ -23,7 +23,7 @@ Install app → ⋮ → Repositories**, then install **Tangled Knot**.
 
 | App | Description |
 | --- | --- |
-| [Tangled Knot](tangled/) | Tangled knot v1.20.1 (`knot-server`) with built-in cloudflared. [Docs](tangled/DOCS.md) |
+| [Tangled Knot](tangled/) | Tangled knot v1.20.2 (`knot-server`) with built-in cloudflared. [Docs](tangled/DOCS.md) |
 
 ## How it fits together
 
